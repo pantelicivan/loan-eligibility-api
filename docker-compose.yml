@@ -1,0 +1,39 @@
+version: '3.8'
+name: loan-app
+services:
+  app:
+    container_name: loan-api-app
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - '3000:3000'
+    depends_on:
+      - postgres
+    env_file:
+      - ./.env
+    networks:
+      - loan-network
+    volumes:
+      - .:/usr/src/app
+      - node_modules:/usr/src/app/node_modules
+  postgres:
+    image: postgres:15
+    container_name: loan-api-postgres
+    environment:
+      POSTGRES_USER: loanuser
+      POSTGRES_PASSWORD: loanpass
+      POSTGRES_DB: loandb
+    ports:
+      - '5432:5432'
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks:
+      - loan-network
+    restart: unless-stopped
+networks:
+  loan-network:
+    driver: bridge
+volumes:
+  pgdata:
+  node_modules:
